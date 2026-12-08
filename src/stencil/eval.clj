@@ -1,7 +1,7 @@
 (ns stencil.eval
   "converts Normalized Control AST -> Evaled token seq"
   (:require [stencil.log :as log]
-            [stencil.infix :refer [eval-rpn]]
+            [stencil.infix :refer [eval-expression]]
             [stencil.tokenizer :as tokenizer]
             [stencil.util :refer [eval-exception]]
             [stencil.tree-postprocess :as tree-postprocess]))
@@ -18,24 +18,24 @@
   (assert (or (nil? items) (sequential? items)))
   (eduction (mapcat (partial eval-step function data)) items))
 
-(defn- eval-rpn* [data function expr raw-expr]
-  (try (eval-rpn data function expr)
+(defn- eval-expression* [data function expr raw-expr]
+  (try (eval-expression data function expr)
        (catch Exception e
               (throw (eval-exception (str "Error evaluating expression: " raw-expr) e)))))
 
 (defmethod eval-step :cmd/if [function data item]
-  (let [condition (eval-rpn* data function (:condition item) (:raw item))]
+  (let [condition (eval-expression* data function (:condition item) (:raw item))]
     (log/trace "Condition {} evaluated to {}" (:condition item) condition)
     (->> (if condition (:branch/then item) (:branch/else item))
          (normal-control-ast->evaled-seq data function))))
 
 (defmethod eval-step :cmd/echo [function data item]
-  (let [value (eval-rpn* data function (:expression item) (:raw item))]
+  (let [value (eval-expression* data function (:expression item) (:raw item))]
     (log/trace "Echoing {} as {}" (:expression item) value)
     [{:text (if (instance? clojure.lang.IRecord value) value (str value))}]))
 
 (defmethod eval-step :cmd/for [function data item]
-  (let [items (eval-rpn* data function (:expression item) (:raw item))]
+  (let [items (eval-expression* data function (:expression item) (:raw item))]
     (log/trace "Loop on {} will repeat {} times" (:expression item) (count items))
     (if (not-empty items)
       (let [index-var-name (name (:index-var item))

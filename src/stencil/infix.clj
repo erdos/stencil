@@ -1,7 +1,5 @@
 (ns stencil.infix
-  "Parsing and evaluating infix algebraic expressions.
-
-  https://en.wikipedia.org/wiki/Shunting-yard_algorithm"
+  "Parsing and evaluating infix algebraic expressions."
   (:require [stencil.util :refer [->int string whitespace?]]
             [stencil.functions :refer [call-fn]]
             [stencil.grammar :as grammar]))
@@ -167,10 +165,10 @@
            (throw (ex-info (format "Function '%s' was called with a wrong number of arguments (%d)" f (count args))
                            {:fn f :args args}))))))
 
-(defn eval-rpn
+(defn eval-expression
   ([bindings default-function tree]
    (assert (ifn? default-function))
-   (eval-rpn (assoc bindings ::functions default-function) tree))
+   (eval-expression (assoc bindings ::functions default-function) tree))
   ([bindings tree]
    (assert (map? bindings))
    (binding [*calc-vars* bindings]

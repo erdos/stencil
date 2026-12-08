@@ -9,7 +9,7 @@
 
 (defn- run
   ([xs] (run xs {}))
-  ([xs args] (infix/eval-rpn args (infix/parse xs))))
+  ([xs args] (infix/eval-expression args (infix/parse xs))))
 
 
 (deftest tokenize-test

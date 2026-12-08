@@ -5,7 +5,7 @@
   (:require [clojure.data.xml :as xml]
             [clojure.java.io :as io :refer [file]]
             [stencil.eval :as eval]
-            [stencil.infix :refer [eval-rpn]]
+            [stencil.infix :refer [eval-expression]]
             [stencil.merger :as merger]
             [stencil.util :refer [unlazy-tree]]
             [stencil.model.common :refer [->xml-writer resource-copier]]
@@ -183,7 +183,7 @@
 
 (defmethod eval/eval-step :cmd/include [function local-data-map step]
   (assert (map? local-data-map))
-  (let [frag-name        (eval-rpn local-data-map function (:name step))
+  (let [frag-name        (eval-expression local-data-map function (:name step))
         fragment-model   (fragments/use-fragment frag-name)
         style-ids-rename (-> fragment-model :main :style :parsed (doto assert) (style/insert-styles!))
 
