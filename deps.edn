@@ -3,7 +3,7 @@
         org.slf4j/slf4j-api {:mvn/version "2.0.19"}}
  :paths ["src" "target/classes"]
  :aliases
- {:stencil/version "0.6.7"
+ {:stencil/version "0.6.8-SNAPSHOT"
 
   :build
   {:deps {org.clojure/clojure {:mvn/version "1.12.6"}
